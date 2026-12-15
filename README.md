@@ -31,6 +31,7 @@ Spoke BOMs nest under the install variant as
 | `odf` (default) | `main.variant: odf` | Baseline: full ODF Regional DR + Virtualization; `byoc: true` |
 | `drpartner-s4` | `main.variant: drpartner-s4` | Partner CSI + hub S4: OADP, OCP-V, preview RHDR; infrastructure DRClusters + `2m-novm` DRPolicy (no `2m-vm`/DRPC/VMs); Submariner disabled; `byoc: true` |
 | `drpartner-minimal` | `main.variant: drpartner-minimal` | Partner CSI without S4, Submariner, or DRCluster sync/validation: OADP, OCP-V, preview RHDR; Hive/BYOC only (`byoc: true`) |
+| `dell-dr` | `main.variant: dell-dr` | Dell PowerStore CSI + hub S4: same infra as `drpartner-s4`, plus `dell-dr` chart on spokes (CSI driver, SC/VRC/VGRC); site overrides per cluster; `byoc: true` |
 
 Layout:
 
@@ -51,7 +52,15 @@ variants/
     values-regional-dr.yaml            # resourcesEnabled + infrastructureEnabled false; byoc: true
     values-opp-policy.yaml             # submariner.enabled: false
     values-console-plugins-*.yaml
+  dell-dr/
+    values-dell-dr.yaml                # preview RHDR catalog/IDMS + vp-s4-storage
+    values-resilient.yaml              # partner spoke BOM + dell-dr (PowerStore) app
+    values-regional-dr.yaml            # infrastructureEnabled: DRClusters + 2m-novm; byoc: true
+    values-opp-policy.yaml             # submariner.enabled: false
+    values-console-plugins-*.yaml
 overrides/                             # shared hub/spoke chart overrides
+  values-dell-dr-common.yaml           # shared PowerStore / Ramen pair IDs
+  values-dell-dr-sites.yaml            # sites.primary / sites.secondary array profiles
 ```
 
 ### S3 profiles and DRClusters by variant
@@ -60,6 +69,7 @@ overrides/                             # shared hub/spoke chart overrides
 |---------|----------------|---------------------|---------|----------------|
 | `odf` | MirrorPeer / MCO | MirrorPeer / MCO | ODF | opp-policy `s3CaInjector` |
 | `drpartner-s4` | regionaldr (`ramen.infrastructureEnabled`) | regionaldr upsert (`ensureBuckets: false`) | **vp-s4-storage** `s4Role.buckets` | opp-policy `s3CaInjector` |
+| `dell-dr` | regionaldr (`ramen.infrastructureEnabled`) | regionaldr upsert (`ensureBuckets: false`) | **vp-s4-storage** `s4Role.buckets` | opp-policy `s3CaInjector` |
 | `drpartner-minimal` | none | none | none | n/a |
 
 Example — set the variant in [`values-global.yaml`](values-global.yaml):
@@ -97,3 +107,17 @@ Copy [`values-secret.yaml.template`](values-secret.yaml.template) to `values-sec
 Defaults in the template use `s4admin` for the UI user and access key ID; password and secret key can be generated (`onMissingValue: generate` + `advancedPolicy`). External Secrets merges both Vault entries into Kubernetes Secret `s4-credentials` in `vp-s4-storage`.
 
 `drpartner-minimal` does not deploy **vp-s4-storage** and does not need these two secrets.
+
+### Secrets and overrides for `dell-dr`
+
+`dell-dr` needs the same **vp-s4-storage** secrets as `drpartner-s4`, plus PowerStore API credentials for the spoke ExternalSecret:
+
+| Vault secret | Keys | Purpose |
+|--------------|------|---------|
+| `global/powerstore-config` | `username`, `password` | PowerStore REST API (array endpoint/globalID come from site overrides) |
+
+Fill PowerStore placeholders in [`overrides/values-dell-dr-sites.yaml`](overrides/values-dell-dr-sites.yaml) (`sites.primary` / `sites.secondary`) and pair-shared Ramen IDs in [`overrides/values-dell-dr-common.yaml`](overrides/values-dell-dr-common.yaml).
+
+Cluster names come **only** from [`overrides/values-cluster-names.yaml`](overrides/values-cluster-names.yaml) (`clusterOverrides.primary|secondary.name`). The `dell-dr` chart compares `global.localClusterName` to those names and selects `sites.primary` or `sites.secondary`. Renaming clusters does not require editing Dell override files.
+
+The spoke app pulls the private chart from `repoURL` in `variants/dell-dr/values-resilient.yaml` (default `https://github.com/OAharoni-RedHat/dell-dr-chart.git`). Push that chart repo and adjust `repoURL` if your fork differs. Images default to Dell CSI PowerStore **v2.16.0** on `quay.io/dell/container-storage-modules`.

@@ -17,8 +17,9 @@ main:
   # variants/ folder is present (global.vpNewFolderDir=true).
   # minimal = partner CSI + preview RHDR (testing only).
   # drpartner-s4 = partner CSI + hub S4 + preview RHDR (testing only).
-  # techdemo = full ODF Regional DR with Virtualization and Ansible Automation Platform (AAP) config-as-code. 
-  #   Adds AAP instance and aap-config application driven by the ramendr-techdemo-config-as-code repo. 
+  # dell-dr = Dell PowerStore CSI + hub S4 + preview RHDR (testing only).
+  # techdemo = full ODF Regional DR with Virtualization and Ansible Automation Platform (AAP) config-as-code.
+  #   Adds AAP instance and aap-config application driven by the ramendr-techdemo-config-as-code repo.
   #   Deploys the Boutique workload on spoke clusters for end-to-end demo scenarios.
   #   odf remains the documented default in pattern-metadata.yaml.
   variant: odf

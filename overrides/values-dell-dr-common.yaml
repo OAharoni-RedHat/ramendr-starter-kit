@@ -1,0 +1,36 @@
+---
+# Shared Dell PowerStore / dell-dr chart settings for both DR sites.
+# Per-role array IDs / storageids: values-dell-dr-sites.yaml
+# Cluster names: values-cluster-names.yaml only (clusterOverrides.*.name)
+
+controller:
+  csiAddonsReplication:
+    enabled: true
+  replication:
+    enabled: false
+  snapshot:
+    enabled: true
+  resizer:
+    enabled: true
+
+# Shared defaults merged under the selected sites.<role> profile.
+site:
+  blockProtocol: NVMeTCP
+  topologyProtocol: nvmetcp
+  nasName: nas1
+  skipCertificateValidation: true
+  ramen:
+    groupreplicationid: REPLACE_ME_GROUP_REPLICATION_ID
+    replicationidGroup: REPLACE_ME_GROUP_PATH_REPLICATION_ID
+    replicationidSingle: REPLACE_ME_SINGLE_PATH_REPLICATION_ID
+
+replication:
+  mode: ASYNC
+  rpo: Five_Minutes
+  schedulingInterval: 5m
+  prefix: rh
+  secretName: empty-secret
+
+powerstoreConfig:
+  enabled: true
+  key: secret/data/global/powerstore-config

@@ -1,0 +1,29 @@
+---
+# Per-role PowerStore site profiles for dell-dr.
+# Role selection is done in the chart by comparing global.localClusterName to
+# clusterOverrides.primary|secondary.name from values-cluster-names.yaml.
+# Renaming clusters only requires editing values-cluster-names.yaml.
+
+sites:
+  primary:
+    arrayID: REPLACE_ME_PRIMARY_ARRAY_ID
+    managementIP: REPLACE_ME_PRIMARY_MGMT_IP
+    targetArrayID: REPLACE_ME_SECONDARY_ARRAY_ID
+    remoteSystem: REPLACE_ME_REMOTE_SYSTEM_ON_PRIMARY  # e.g. VSA-B
+    ramen:
+      storageidGroup: REPLACE_ME_PRIMARY_STORAGEID_GROUP
+      storageidSingle: REPLACE_ME_PRIMARY_STORAGEID_SINGLE
+    # Optional per-site Vault path for API credentials:
+    # powerstoreConfig:
+    #   key: secret/data/global/powerstore-config-primary
+
+  secondary:
+    arrayID: REPLACE_ME_SECONDARY_ARRAY_ID
+    managementIP: REPLACE_ME_SECONDARY_MGMT_IP
+    targetArrayID: REPLACE_ME_PRIMARY_ARRAY_ID
+    remoteSystem: REPLACE_ME_REMOTE_SYSTEM_ON_SECONDARY  # e.g. VSA-A
+    ramen:
+      storageidGroup: REPLACE_ME_SECONDARY_STORAGEID_GROUP
+      storageidSingle: REPLACE_ME_SECONDARY_STORAGEID_SINGLE
+    # powerstoreConfig:
+    #   key: secret/data/global/powerstore-config-secondary

@@ -1,5 +1,16 @@
 # Change history for significant pattern releases
 
+v1.3 - December 2026
+
+* Add `dell-dr` variant (Dell PowerStore CSI + hub S4 + preview RHDR), cloned from
+  `drpartner-s4`. Resilient spokes deploy the private `dell-dr` chart (CSI driver,
+  SC/VSC/VRC/VGRC, ExternalSecret for array credentials) with site overrides
+  `values-dell-dr-common.yaml` / `values-dell-dr-sites.yaml`. Site role is
+  selected in-chart from `clusterOverrides` in `values-cluster-names.yaml`.
+
+* Dell DR uses `values-cluster-names.yaml` as the only cluster-name source for
+  PowerStore site selection (`sites.primary` vs `sites.secondary`).
+
 v1.3 - October 2026
 
 * Add `openshift-observability` application to hub to enable built-in metrics reporting for the ODF variant.
